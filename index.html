@@ -23,6 +23,9 @@
             rose: '#C48A95',
             'rose-dark': '#A06571',
             'rose-light': '#F4E8EA',
+            'sun-gold': '#D4A857',
+            'sun-dark': '#9C7328',
+            'sun-light': '#FBF3DF',
             charcoal: '#3F3D39',
             muted: '#7A7670',
           },
@@ -139,7 +142,7 @@
         </div>
       </button>
       <button onclick="goDex()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-sage/40 text-sage-dark shadow-sm hover:bg-sage-light/70 transition flex items-center gap-1 whitespace-nowrap">
-        我的圖鑑 <span id="header-dex-count">0</span> / 2
+        我的圖鑑 <span id="header-dex-count">0</span> / 3
       </button>
     </header>
 
@@ -214,6 +217,34 @@
             timeLabel: '第 3 關｜晚上派對結束後 22:00',
             title: '派對結束，大家都走光了⋯⋯',
             hint: '她的服裝和面具髒掉了，該怎麼做?',
+          },
+        ],
+      },
+      abole: {
+        id: 'abole',
+        name: '阿勃勒',
+        arcTitle: '公園漫步的一天',
+        subtitle: '永遠元氣滿滿，負能量都自己關起來消化',
+        themeBg: 'bg-sun-light',
+        themeBorder: 'border-sun-gold/50',
+        themeText: 'text-sun-dark',
+        accentHex: '#D4A857',
+        tip: '跟阿勃勒一樣的朋友相處，別急著戳破他報喜不報憂的保護殼，只要在他發光時好好收下他的笑容，就是最大的肯定。',
+        levels: [
+          {
+            timeLabel: '第 1 關｜早上 08:30',
+            title: '來公園的路上遇到一件超衰的事......',
+            hint: '該怎麼處理這份壞情緒呢？',
+          },
+          {
+            timeLabel: '第 2 關｜下午 14:00',
+            title: '公園的長椅上，坐著一個崩潰的上班族',
+            hint: '要怎麼安慰對方呢？',
+          },
+          {
+            timeLabel: '第 3 關｜傍晚 17:30',
+            title: '原本約好在公園野餐散心，突然吹起一陣風，東西被吹得亂七八糟！',
+            hint: '該怎麼面對呢？',
           },
         ],
       },
@@ -333,6 +364,10 @@
 
     function getBougainvilleaSVG(mood = 'glam', maskState = 'straight', sizeClass = 'w-28 h-28') {
       return `<img src="./nine.png" alt="九重葛" class="${sizeClass} object-contain" />`;
+    }
+
+    function getAboleSVG(mood = 'sunny', sizeClass = 'w-28 h-28') {
+      return `<img src="./abole.png" alt="阿勃勒" class="${sizeClass} object-contain" />`;
     }
 
     function getGroupPhotoCenterSVG() {
@@ -521,6 +556,69 @@
             <path d="M48 34 Q60 44 72 34" fill="none" stroke="#8FA695" stroke-width="2.4" stroke-linecap="round"/>
           </svg>
         `,
+        // Abole L1: 關進心底慢慢消化
+        lockHeart: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="關進心底慢慢消化">
+            <path d="M60 76 C36 60, 26 44, 34 30 C41 19, 54 22, 60 32 C66 22, 79 19, 86 30 C94 44, 84 60, 60 76Z" fill="#FBF3DF" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="47" y="46" width="26" height="20" rx="5" fill="#D4A857" stroke="#3F3D39" stroke-width="2.2"/>
+            <path d="M52 46 L52 39 C52 34, 68 34, 68 39 L68 46" fill="none" stroke="#3F3D39" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="60" cy="55" r="2.6" fill="#3F3D39"/>
+            <line x1="60" y1="57" x2="60" y2="61" stroke="#3F3D39" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        `,
+        // Abole L1: 對著空曠處大聲宣洩
+        shoutOut: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="對著空曠處大聲宣洩">
+            <path d="M26 44 L44 44 L66 28 L66 68 L44 52 L26 52 Z" fill="#F4E8EA" stroke="#3F3D39" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M74 36 Q84 48 74 60" fill="none" stroke="#C48A95" stroke-width="3" stroke-linecap="round"/>
+            <path d="M84 28 Q98 48 84 68" fill="none" stroke="#C48A95" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="36" y1="52" x2="32" y2="70" stroke="#3F3D39" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+        `,
+        // Abole L2: 靜靜陪坐，遞上陽光笑容
+        sunnyBench: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="靜靜陪坐遞上陽光笑容">
+            <circle cx="60" cy="40" r="18" fill="#F5DFB0" stroke="#3F3D39" stroke-width="2.4"/>
+            <line x1="60" y1="12" x2="60" y2="18" stroke="#D4A857" stroke-width="3" stroke-linecap="round"/>
+            <line x1="60" y1="62" x2="60" y2="68" stroke="#D4A857" stroke-width="3" stroke-linecap="round"/>
+            <line x1="32" y1="40" x2="38" y2="40" stroke="#D4A857" stroke-width="3" stroke-linecap="round"/>
+            <line x1="82" y1="40" x2="88" y2="40" stroke="#D4A857" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="54" cy="38" r="2.2" fill="#3F3D39"/>
+            <circle cx="66" cy="38" r="2.2" fill="#3F3D39"/>
+            <path d="M52 46 Q60 53 68 46" fill="none" stroke="#3F3D39" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="28" y="72" width="64" height="6" rx="3" fill="#C9A882" stroke="#3F3D39" stroke-width="2"/>
+          </svg>
+        `,
+        // Abole L2: 追問發生了什麼事？
+        askQuestion: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="追問發生了什麼事">
+            <rect x="28" y="20" width="64" height="46" rx="14" fill="#E3E0DB" stroke="#3F3D39" stroke-width="2.5"/>
+            <polygon points="46,66 56,66 44,78" fill="#E3E0DB" stroke="#3F3D39" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="46" y1="66" x2="56" y2="66" stroke="#E3E0DB" stroke-width="3"/>
+            <text x="60" y="53" text-anchor="middle" font-size="30" font-weight="900" fill="#7A7670">?</text>
+          </svg>
+        `,
+        // Abole L3: 趁這陣風來放風箏奔跑
+        flyKite: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="趁這陣風來放風箏奔跑">
+            <path d="M62 56 Q52 68 42 74 Q32 80 26 84" fill="none" stroke="#7A7670" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round"/>
+            <polygon points="62,16 86,36 62,56 38,36" fill="#F5DFB0" stroke="#3F3D39" stroke-width="2.5" stroke-linejoin="round"/>
+            <line x1="62" y1="16" x2="62" y2="56" stroke="#D4A857" stroke-width="2"/>
+            <line x1="38" y1="36" x2="86" y2="36" stroke="#D4A857" stroke-width="2"/>
+            <path d="M22 26 Q34 20 42 26" fill="none" stroke="#8FA695" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M84 62 Q94 56 104 62" fill="none" stroke="#8FA695" stroke-width="2.2" stroke-linecap="round"/>
+            <polygon points="62,56 54,68 70,68" fill="#D4A857" stroke="#3F3D39" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        `,
+        // Abole L3: 提早收拾東西回家
+        packHome: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="提早收拾東西回家">
+            <path d="M36 42 L60 20 L84 42" fill="none" stroke="#3F3D39" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="42" y="42" width="36" height="32" rx="4" fill="#E3E0DB" stroke="#3F3D39" stroke-width="2.5"/>
+            <rect x="55" y="54" width="10" height="20" rx="2" fill="#B5B1AA" stroke="#3F3D39" stroke-width="2"/>
+            <line x1="22" y1="74" x2="98" y2="74" stroke="#7A7670" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `,
       };
       return svgs[key] || '';
     }
@@ -636,6 +734,7 @@
       const unlockedCount = Object.keys(collected).filter((id) => Boolean(CHARACTERS[id])).length;
       const pileaInfo = getCollectedInfo('pilea');
       const bougInfo = getCollectedInfo('bougainvillea');
+      const aboleInfo = getCollectedInfo('abole');
 
       return `
         <section class="view-enter flex flex-col gap-4">
@@ -699,13 +798,37 @@
               </div>
             </div>
           </button>
+
+          <!-- Character Card: Abole -->
+          <button onclick="startCharacter('abole')" class="w-full text-left bg-white hover:bg-sun-light/40 rounded-3xl p-4 border-2 border-sun-gold/50 shadow-sm btn-cozy flex items-center gap-4 relative overflow-hidden">
+            ${
+              aboleInfo
+                ? `<span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-1 rounded-full bg-sun-gold text-white shadow-sm">
+                    已收服 ${aboleInfo.rank}級
+                   </span>`
+                : `<span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-sun-light text-sun-dark">
+                    未收服
+                   </span>`
+            }
+            <div class="shrink-0 w-24 h-24 rounded-2xl bg-sun-light flex items-center justify-center animate-bob" style="animation-delay: 0.8s;">
+              ${getAboleSVG('sunny', 'w-22 h-22')}
+            </div>
+            <div class="flex-1 pr-2">
+              <div class="text-xs font-bold text-sun-dark mb-0.5">公園漫步的一天</div>
+              <h4 class="text-lg font-black text-charcoal">阿勃勒</h4>
+              <p class="text-xs text-muted mt-1 leading-relaxed">永遠元氣滿滿，負能量都自己關起來消化</p>
+              <div class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-sun-dark">
+                開始收服 <span>→</span>
+              </div>
+            </div>
+          </button>
         </section>
       `;
     }
 
     function renderDex() {
       const unlockedCount = Object.keys(collected).filter((id) => Boolean(CHARACTERS[id])).length;
-      const list = [CHARACTERS.pilea, CHARACTERS.bougainvillea];
+      const list = [CHARACTERS.pilea, CHARACTERS.bougainvillea, CHARACTERS.abole];
 
       const cards = list
         .map((char) => {
@@ -714,29 +837,26 @@
           const svg =
             char.id === 'pilea'
               ? getPileaSVG(isUnlocked ? 'happy' : 'chill', 'w-24 h-24')
-              : getBougainvilleaSVG(isUnlocked ? 'happy' : 'glam', 'straight', 'w-24 h-24');
+              : char.id === 'bougainvillea'
+              ? getBougainvilleaSVG(isUnlocked ? 'happy' : 'glam', 'straight', 'w-24 h-24')
+              : getAboleSVG(isUnlocked ? 'happy' : 'sunny', 'w-24 h-24');
 
           if (isUnlocked) {
             return `
               <article class="bg-white rounded-3xl p-4 border-2 ${char.themeBorder} shadow-sm flex flex-col gap-3">
                 <div class="flex items-center gap-3.5">
-                  <div class="shrink-0 w-24 h-24 rounded-2xl ${char.themeBg} flex items-center justify-center animate-bob">
+                  <div class="shrink-0 w-24 h-24 rounded-2xl ${char.themeBg} flex items-center justify-center">
                     ${svg}
                   </div>
                   <div class="flex-1 min-w-0">
-                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                      <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${
-                        info.rank === 'S'
-                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                          : `${char.themeBg} ${char.themeText}`
-                      }">
-                        ${info.rank} 級
+                    <div class="flex items-center gap-2 flex-wrap mb-1">
+                      <span class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full ${char.themeBg} ${char.themeText}">
+                        已收服 ${info.rank} 級
                       </span>
-                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cream border border-charcoal/10 text-charcoal">
-                        最高 ${info.score} 分
-                      </span>
+                      <span class="text-[11px] font-bold text-muted tabular-nums">最高 ${info.score} 分</span>
                     </div>
                     <h3 class="text-lg font-black text-charcoal">${char.name}</h3>
+                    <p class="text-[11px] text-muted mt-0.5">解鎖日期：${info.unlockedAt}</p>
                   </div>
                 </div>
 
@@ -780,7 +900,7 @@
             <button onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-charcoal/15 text-charcoal shadow-sm hover:bg-cream transition">
               ← 回首頁
             </button>
-            <span class="text-xs font-black text-sage-dark">收服進度 ${unlockedCount} / 2</span>
+            <span class="text-xs font-black text-sage-dark">收服進度 ${unlockedCount} / 3</span>
           </div>
 
           <div class="bg-white rounded-3xl p-4 border border-sage/25 shadow-sm text-center">
@@ -980,6 +1100,54 @@
         }
       }
 
+      // ----- 阿勃勒 -----
+      if (state.charId === 'abole') {
+        if (state.level === 1) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handleAboleL1('lock')" class="${cardClass}">
+                ${getOptionSVG('lockHeart')}
+                <span class="text-sm font-black pb-0.5">關進心底慢慢消化</span>
+              </button>
+              <button onclick="handleAboleL1('shout')" class="${cardClass}">
+                ${getOptionSVG('shoutOut')}
+                <span class="text-sm font-black pb-0.5">對著空曠處大聲宣洩</span>
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.level === 2) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handleAboleL2('sit')" class="${cardClass}">
+                ${getOptionSVG('sunnyBench')}
+                <span class="text-sm font-black pb-0.5">靜靜陪坐，遞上陽光笑容</span>
+              </button>
+              <button onclick="handleAboleL2('ask')" class="${cardClass}">
+                ${getOptionSVG('askQuestion')}
+                <span class="text-sm font-black pb-0.5">追問發生了什麼事？</span>
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.level === 3) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handleAboleL3('kite')" class="${cardClass}">
+                ${getOptionSVG('flyKite')}
+                <span class="text-sm font-black pb-0.5">趁這陣風來放風箏奔跑</span>
+              </button>
+              <button onclick="handleAboleL3('home')" class="${cardClass}">
+                ${getOptionSVG('packHome')}
+                <span class="text-sm font-black pb-0.5">提早收拾東西回家</span>
+              </button>
+            </div>
+          `;
+        }
+      }
+
       return '';
     }
 
@@ -1034,6 +1202,30 @@
       }
     }
 
+    function handleAboleL1(choice) {
+      if (choice === 'lock') {
+        applyChoice(true, 20, '呼～先鎖起來慢慢處理，全新的一天才剛開始呢！');
+      } else {
+        applyChoice(false, -30, '不行啦，我怎麼可以讓大家看到我的這一面！');
+      }
+    }
+
+    function handleAboleL2(choice) {
+      if (choice === 'sit') {
+        applyChoice(true, 20, '能讓你喘口氣就太好了！');
+      } else {
+        applyChoice(false, -25, '他看起來比較想先安靜一下，別逼他講啦');
+      }
+    }
+
+    function handleAboleL3(choice) {
+      if (choice === 'kite') {
+        applyChoice(true, 20, '風大又怎樣！吹著風奔跑，一定是最耀眼的回憶！');
+      } else {
+        applyChoice(false, -35, '才剛出來透氣耶，直接收東西回家多可惜阿');
+      }
+    }
+
     // =========================================================
     // Result & Blocked Screen Renderers
     // =========================================================
@@ -1046,32 +1238,57 @@
       const svg =
         char.id === 'pilea'
           ? getPileaSVG('happy', 'w-32 h-32')
-          : getBougainvilleaSVG('happy', 'straight', 'w-32 h-32');
+          : char.id === 'bougainvillea'
+          ? getBougainvilleaSVG('happy', 'straight', 'w-32 h-32')
+          : getAboleSVG('happy', 'w-32 h-32');
+
+      const resultLine =
+        char.id === 'pilea'
+          ? rank === 'S'
+            ? '「看來你蠻適合當我的同事」'
+            : rank === 'A'
+            ? '「跟你相處起來還蠻舒服的」'
+            : '「還行啦，至少你沒有一直找我聊天」'
+          : char.id === 'bougainvillea'
+          ? rank === 'S'
+            ? '「算你有眼光，以後可以跟我一起去下午茶～」'
+            : rank === 'A'
+            ? '「哼，還算挺懂我的體面嘛。」'
+            : '「勉強及格吧，下次記得先把濾鏡開好」'
+          : rank === 'S'
+          ? '「哇～跟你一起散步真的超開心，今天也閃閃發光！」'
+          : rank === 'A'
+          ? '「謝謝你收下我的笑容，有你陪著真好！」'
+          : '「不錯不錯，今天的心情也有被太陽照亮一點點囉！」';
 
       return `
         <section class="view-enter flex flex-col gap-4">
           <div class="bg-white rounded-3xl p-6 border-2 ${char.themeBorder} shadow-sm text-center flex flex-col items-center gap-3">
             <span class="inline-block text-xs font-black px-3.5 py-1 rounded-full ${char.themeBg} ${char.themeText}">
-              ${badgeText}
+              ${badgeText} ✨
             </span>
 
-            <div class="w-36 h-36 rounded-3xl ${char.themeBg} flex items-center justify-center animate-bob my-1">
+            <div class="w-36 h-36 rounded-3xl ${char.themeBg} flex items-center justify-center my-1 animate-bob">
               ${svg}
             </div>
 
             <h2 class="text-2xl font-black text-charcoal">${char.name}</h2>
-            <p class="text-sm font-bold text-sage-dark tabular-nums">最終好感度：${state.affection} / 100</p>
+            <p class="text-sm font-bold ${char.themeText} tabular-nums">最終好感度：${state.affection} / 100</p>
 
-            <div class="w-full rounded-2xl bg-cream border border-charcoal/10 p-4 text-left mt-1">
-              <div class="text-xs font-black text-muted mb-1">💡 人類相處小秘笈</div>
-              <p class="text-sm font-bold text-charcoal leading-relaxed">${char.tip}</p>
+            <div class="w-full rounded-2xl ${char.themeBg} border ${char.themeBorder} p-4 mt-1">
+              <p class="text-sm font-bold text-charcoal leading-relaxed">${resultLine}</p>
+            </div>
+
+            <div class="w-full rounded-2xl bg-cream border border-charcoal/10 p-3.5 text-left">
+              <div class="text-[11px] font-black text-muted mb-1">💡 人類相處小秘笈</div>
+              <p class="text-xs font-bold text-charcoal leading-relaxed">${char.tip}</p>
             </div>
 
             <div class="w-full grid grid-cols-2 gap-2.5 mt-2">
-              <button onclick="goDex()" class="py-3 rounded-2xl bg-white border-2 ${char.themeBorder} ${char.themeText} font-black text-sm btn-cozy">
+              <button onclick="goDex()" class="py-3 rounded-2xl bg-charcoal text-white font-black text-sm shadow btn-cozy">
                 查看圖鑑
               </button>
-              <button onclick="goHome()" class="py-3 rounded-2xl bg-charcoal text-white font-black text-sm shadow btn-cozy">
+              <button onclick="goHome()" class="py-3 rounded-2xl bg-white border-2 border-charcoal/15 text-charcoal font-black text-sm btn-cozy">
                 回首頁
               </button>
             </div>
@@ -1087,12 +1304,16 @@
       const svg =
         char.id === 'pilea'
           ? getPileaSVG('annoyed', 'w-32 h-32')
-          : getBougainvilleaSVG('annoyed', 'removed', 'w-32 h-32');
+          : char.id === 'bougainvillea'
+          ? getBougainvilleaSVG('annoyed', 'removed', 'w-32 h-32')
+          : getAboleSVG('annoyed', 'w-32 h-32');
 
       const blockedLine =
         char.id === 'pilea'
           ? '「這麼多年的同事原來都是假的...」'
-          : '「看來你還是不夠懂我呢」';
+          : char.id === 'bougainvillea'
+          ? '「看來你還是不夠懂我呢」'
+          : '「沒關係啦，我很快就沒事了……」';
 
       return `
         <section class="view-enter flex flex-col gap-4">
