@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>「植得活著」角色收服指南</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F7F5F0',
+            sage: '#8FA695',
+            'sage-dark': '#6B8271',
+            'sage-light': '#E6ECE7',
+            rose: '#C48A95',
+            'rose-dark': '#A06571',
+            'rose-light': '#F4E8EA',
+            charcoal: '#3F3D39',
+            muted: '#7A7670',
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F7F5F0;
+      color: #3F3D39;
+      font-family: "Noto Sans TC", system-ui, sans-serif;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+
+    /* Cozy subtle dot background */
+    .paper-bg {
+      background-color: #F7F5F0;
+      background-image: radial-gradient(rgba(143, 166, 149, 0.14) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* Shake animation on wrong answer */
+    @keyframes goblinShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      15% { transform: translateX(-9px) rotate(-1.8deg); }
+      30% { transform: translateX(9px) rotate(1.8deg); }
+      45% { transform: translateX(-7px) rotate(-1.2deg); }
+      60% { transform: translateX(7px) rotate(1.2deg); }
+      75% { transform: translateX(-3px) rotate(-0.5deg); }
+      90% { transform: translateX(3px) rotate(0.5deg); }
+    }
+    .animate-shake {
+      animation: goblinShake 0.42s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Floating score delta pop */
+    @keyframes floatScore {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+      18% { opacity: 1; transform: translate(-50%, -22px) scale(1.25); }
+      75% { opacity: 1; transform: translate(-50%, -56px) scale(1.05); }
+      100% { opacity: 0; transform: translate(-50%, -92px) scale(0.95); }
+    }
+    .floating-delta {
+      position: fixed;
+      left: 50%;
+      top: 38%;
+      pointer-events: none;
+      z-index: 100;
+      font-weight: 900;
+      animation: floatScore 1.2s ease-out forwards;
+      text-shadow: 0 3px 0 rgba(255,255,255,0.9), 0 8px 18px rgba(0,0,0,0.16);
+    }
+
+    /* Gentle idle bobbing */
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-bob {
+      animation: idleBob 3s ease-in-out infinite;
+    }
+
+    /* View fade-up transition */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter {
+      animation: fadeUp 0.26s ease-out;
+    }
+
+    /* Cozy button press */
+    .btn-cozy {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-cozy:active {
+      transform: translateY(2px);
+    }
+
+    /* Mask transition for Bougainvillea L3 */
+    #mask-group {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.35s ease;
+      transform-origin: 100px 92px;
+    }
+  </style>
+</head>
+<body class="paper-bg min-h-screen flex flex-col items-center justify-start py-4 px-3 sm:py-8 sm:px-4">
+
+  <!-- Main App Shell -->
+  <div id="app" class="w-full max-w-md mx-auto flex flex-col gap-4">
+
+    <!-- Persistent Top Header -->
+    <header class="flex items-center justify-between px-1">
+      <button onclick="goHome()" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-2xl bg-sage text-white text-lg shadow-sm group-hover:scale-105 transition">
+          🌿
+        </span>
+        <div>
+          <h1 class="text-base sm:text-lg font-black tracking-tight text-charcoal leading-tight">「植得活著」角色收服指南</h1>
+          <p class="text-[11px] font-medium text-muted">了解他們的小習慣，才能走進內心</p>
+        </div>
+      </button>
+      <button onclick="goDex()" class="text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-sage/40 text-sage-dark shadow-sm hover:bg-sage-light/70 transition flex items-center gap-1 whitespace-nowrap">
+        我的圖鑑 <span id="header-dex-count">0</span> / 2
+      </button>
+    </header>
+
+    <!-- Dynamic Content Area -->
+    <main id="screen-container" class="w-full"></main>
+
+    <!-- Subtle Footer -->
+    <footer class="text-center text-[11px] text-muted/80 pt-1 pb-4">
+      支援手機觸控點擊與電腦滑鼠操作
+    </footer>
+  </div>
+
+  <!-- Floating Score Effects Layer -->
+  <div id="fx-layer"></div>
+
+  <script>
+    // =========================================================
+    // Constants & In-Memory Storage (resets on reload)
+    // =========================================================
+
+    const CHARACTERS = {
+      pilea: {
+        id: 'pilea',
+        name: '小葉冷水麻',
+        arcTitle: '職場的一天',
+        subtitle: '不爭不搶・過好自己就好',
+        themeBg: 'bg-sage-light',
+        themeBorder: 'border-sage/40',
+        themeText: 'text-sage-dark',
+        accentHex: '#8FA695',
+        tip: '對待像小葉冷水麻一樣的朋友，不需要過度熱情，給他安靜的角落就是最好的陪伴',
+        levels: [
+          {
+            timeLabel: '第 1 關｜早上 10:00',
+            title: '部門業績達標，大家準備拍大合照！',
+            hint: '選擇一張合照位置吧',
+          },
+          {
+            timeLabel: '第 2 關｜下午 14:00',
+            title: '下午茶休息時間~來喘口氣吧！',
+            hint: '選一樣東西送給他',
+          },
+          {
+            timeLabel: '第 3 關｜下班前 17:00',
+            title: '工作群組突然跳出新任務！',
+            hint: '你決定怎麼回應呢？',
+          },
+        ],
+      },
+      bougainvillea: {
+        id: 'bougainvillea',
+        name: '九重葛',
+        arcTitle: '貴婦的一天',
+        subtitle: '用華麗的裝扮來填補內心的空虛',
+        themeBg: 'bg-rose-light',
+        themeBorder: 'border-rose/40',
+        themeText: 'text-rose-dark',
+        accentHex: '#C48A95',
+        tip: '九重葛不是愛慕虛榮，只是需要一層漂亮的包裝，才有勇氣站在人群裡',
+        levels: [
+          {
+            timeLabel: '第 1 關｜早上出門前 10:00',
+            title: '幫她拍張限動！',
+            hint: '選一種拍攝方式吧',
+          },
+          {
+            timeLabel: '第 2 關｜下午茶時間 14:00',
+            title: '她的下午茶要開動囉！',
+            hint: '選一樣美食給她',
+          },
+          {
+            timeLabel: '第 3 關｜晚上派對結束後 22:00',
+            title: '派對結束，大家都走光了⋯⋯',
+            hint: '她的服裝和面具髒掉了，該怎麼做?',
+          },
+        ],
+      },
+    };
+
+    // Game State
+    const state = {
+      screen: 'home',   // 'home' | 'dex' | 'game' | 'result' | 'blocked'
+      charId: null,     // 'pilea' | 'bougainvillea' | null
+      level: 1,         // 1 | 2 | 3
+      affection: 60,    // 0 ~ 100
+      levelLocked: false,
+      feedback: null,   // { type: 'right' | 'wrong', text: string, delta: number } | null
+      filterApplied: false,
+      maskState: 'tilted', // 'tilted' | 'straight' | 'removed'
+      blockedTimer: null,
+    };
+
+    let collected = loadCollected();
+
+    // =========================================================
+    // Storage Helpers (in-memory only; resets on reload)
+    // =========================================================
+    function loadCollected() {
+      return {};
+    }
+
+    function saveCollected(charId, rank, score) {
+      if (!charId || !CHARACTERS[charId]) return;
+      const prev = collected[charId];
+      const prevScore = prev && typeof prev === 'object' ? Number(prev.score || 0) : 0;
+      if (!prev || score >= prevScore) {
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+        collected[charId] = {
+          rank,
+          score,
+          unlockedAt: prev && prev.unlockedAt ? prev.unlockedAt : dateStr,
+        };
+      }
+      updateDexCountUI();
+    }
+
+    function getCollectedInfo(charId) {
+      const entry = collected[charId];
+      if (!entry || typeof entry !== 'object') return null;
+      return entry;
+    }
+
+    function updateDexCountUI() {
+      const count = Object.keys(collected).filter((id) => Boolean(CHARACTERS[id])).length;
+      const headerEl = document.getElementById('header-dex-count');
+      if (headerEl) headerEl.textContent = String(count);
+    }
+
+    // =========================================================
+    // Timer Cleanup Helper (prevents TypeError on rapid navigation)
+    // =========================================================
+    function clearAllTimers() {
+      if (state.blockedTimer) {
+        clearTimeout(state.blockedTimer);
+        state.blockedTimer = null;
+      }
+    }
+
+    // =========================================================
+    // Ranking Helpers
+    // =========================================================
+    function getRankByScore(score) {
+      if (score >= 100) return 'S';
+      if (score >= 80) return 'A';
+      if (score >= 60) return 'C';
+      return 'F';
+    }
+
+    function getRankBadgeText(rank) {
+      if (rank === 'S') return 'S 級完美收服';
+      if (rank === 'A') return 'A 級默契滿點';
+      if (rank === 'C') return 'C 級點頭之交';
+      return 'F 級收服失敗';
+    }
+
+    // =========================================================
+    // Visual FX Helpers (defined exactly once)
+    // =========================================================
+    function spawnFloatingDelta(delta) {
+      const fx = document.getElementById('fx-layer');
+      if (!fx) return;
+      const el = document.createElement('div');
+      const isPositive = delta >= 0;
+      el.className = 'floating-delta text-5xl sm:text-6xl';
+      el.style.color = isPositive ? '#4E7C5D' : '#C25360';
+      el.textContent = isPositive ? `+${delta}` : `${delta}`;
+      fx.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 1250);
+    }
+
+    function triggerScreenShake() {
+      const app = document.getElementById('app');
+      if (!app) return;
+      app.classList.remove('animate-shake');
+      void app.offsetWidth;
+      app.classList.add('animate-shake');
+      setTimeout(() => {
+        app.classList.remove('animate-shake');
+      }, 450);
+    }
+
+    // =========================================================
+    // Hand-drawn Minimalist SVG Assets
+    // =========================================================
+    function getPileaSVG(mood = 'chill', sizeClass = 'w-28 h-28') {
+      return `<img src="./leaf.png" alt="小葉冷水麻" class="${sizeClass} object-contain" />`;
+    }
+
+    function getBougainvilleaSVG(mood = 'glam', maskState = 'straight', sizeClass = 'w-28 h-28') {
+      return `<img src="./nine.png" alt="九重葛" class="${sizeClass} object-contain" />`;
+    }
+
+    function getGroupPhotoCenterSVG() {
+      return `
+        <svg viewBox="0 0 180 120" class="w-full h-28 rounded-xl bg-[#FBF1DA] border border-[#E5CFA0]" xmlns="http://www.w3.org/2000/svg" aria-label="C位">
+          <rect x="0" y="0" width="180" height="120" fill="#FBF1DA"/>
+          <circle cx="90" cy="58" r="38" fill="#F5DFB0" opacity="0.7"/>
+          <circle cx="38" cy="60" r="14" fill="#D5D2CD" stroke="#3F3D39" stroke-width="2.5"/>
+          <path d="M20 106 C22 82, 54 82, 56 106" fill="#B5B1AA" stroke="#3F3D39" stroke-width="2.5"/>
+          <circle cx="142" cy="60" r="14" fill="#D5D2CD" stroke="#3F3D39" stroke-width="2.5"/>
+          <path d="M124 106 C126 82, 158 82, 160 106" fill="#B5B1AA" stroke="#3F3D39" stroke-width="2.5"/>
+          <path d="M90 36 C86 24, 74 21, 71 29 C68 36, 80 40, 90 36Z" fill="#8FA695" stroke="#3F3D39" stroke-width="2"/>
+          <path d="M90 36 C94 23, 107 21, 110 29 C112 36, 100 40, 90 36Z" fill="#A6BAA9" stroke="#3F3D39" stroke-width="2"/>
+          <circle cx="90" cy="56" r="20" fill="#F7F5F0" stroke="#3F3D39" stroke-width="3"/>
+          <circle cx="83" cy="56" r="2.2" fill="#3F3D39"/>
+          <circle cx="97" cy="56" r="2.2" fill="#3F3D39"/>
+          <path d="M84 64 Q90 69 96 64" stroke="#3F3D39" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M68 108 C70 80, 110 80, 112 108" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.5"/>
+          <!-- Awkward thumbs up -->
+          <circle cx="116" cy="78" r="6" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2"/>
+          <line x1="116" y1="72" x2="116" y2="66" stroke="#3F3D39" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="14" y="30" font-size="14">✨</text>
+          <text x="148" y="30" font-size="14">📸</text>
+        </svg>
+      `;
+    }
+
+    function getGroupPhotoCornerSVG() {
+      return `
+        <svg viewBox="0 0 180 120" class="w-full h-28 rounded-xl bg-sage-light border border-sage/40" xmlns="http://www.w3.org/2000/svg" aria-label="旁邊">
+          <rect x="0" y="0" width="180" height="120" fill="#E6ECE7"/>
+          <rect x="132" y="10" width="38" height="44" rx="4" fill="#FFFFFF" stroke="#8FA695" stroke-width="2"/>
+          <line x1="151" y1="10" x2="151" y2="54" stroke="#8FA695" stroke-width="1.5"/>
+          <circle cx="62" cy="58" r="14" fill="#D5D2CD" stroke="#3F3D39" stroke-width="2.5"/>
+          <path d="M44 106 C46 82, 78 82, 80 106" fill="#B5B1AA" stroke="#3F3D39" stroke-width="2.5"/>
+          <circle cx="92" cy="52" r="16" fill="#E3E0DB" stroke="#3F3D39" stroke-width="2.5"/>
+          <path d="M72 106 C74 78, 110 78, 112 106" fill="#C4C0B9" stroke="#3F3D39" stroke-width="2.5"/>
+          <g transform="translate(120, 22) scale(0.75)">
+            <path d="M40 36 C36 24, 24 21, 21 29 C18 36, 30 40, 40 36Z" fill="#8FA695" stroke="#3F3D39" stroke-width="2"/>
+            <path d="M40 36 C44 23, 57 21, 60 29 C62 36, 50 40, 40 36Z" fill="#A6BAA9" stroke="#3F3D39" stroke-width="2"/>
+            <circle cx="40" cy="56" r="20" fill="#F7F5F0" stroke="#3F3D39" stroke-width="3"/>
+            <line x1="31" y1="56" x2="37" y2="56" stroke="#3F3D39" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="43" y1="56" x2="49" y2="56" stroke="#3F3D39" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="35" y1="64" x2="45" y2="64" stroke="#3F3D39" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M18 108 C20 80, 60 80, 62 108" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.5"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    // --- Minimalist Option Card SVGs (Morandi Style) ---
+    function getOptionSVG(key) {
+      const svgs = {
+        // Pilea L2: 職場溝通技巧書
+        chickenBook: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="職場溝通技巧書">
+            <rect x="30" y="16" width="58" height="66" rx="6" fill="#F3DFD6" stroke="#3F3D39" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="30" y="16" width="11" height="66" rx="3" fill="#E0C1B3" stroke="#3F3D39" stroke-width="2.8" stroke-linejoin="round"/>
+            <circle cx="63" cy="46" r="14" fill="#F7F5F0" stroke="#3F3D39" stroke-width="1.8"/>
+            <path d="M63 36 C67 42, 70 46, 67 52 C65 55, 60 55, 58 51 C56 47, 59 42, 63 36Z" fill="#C48A95" stroke="#3F3D39" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="52" y1="66" x2="74" y2="66" stroke="#7A7670" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        `,
+        // Pilea L2: 咖啡
+        icedCoffee: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="咖啡">
+            <line x1="66" y1="10" x2="59" y2="30" stroke="#8FA695" stroke-width="4" stroke-linecap="round"/>
+            <path d="M40 28 L46 78 C46 81, 74 81, 74 78 L80 28 Z" fill="#D5C2B2" stroke="#3F3D39" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M42 40 L78 40 L74 77 C74 79, 46 79, 46 77 Z" fill="#8C6B56" opacity="0.88"/>
+            <rect x="49" y="45" width="10" height="10" rx="2" transform="rotate(-12 54 50)" fill="#F7F5F0" fill-opacity="0.85" stroke="#3F3D39" stroke-width="1.5"/>
+            <rect x="61" y="50" width="10" height="10" rx="2" transform="rotate(14 66 55)" fill="#F7F5F0" fill-opacity="0.85" stroke="#3F3D39" stroke-width="1.5"/>
+            <path d="M36 28 Q60 19 84 28 Z" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="35" y="27" width="50" height="5" rx="2.5" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.2"/>
+          </svg>
+        `,
+        // Pilea L3: 推薦自己
+        raiseHand: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="推薦自己">
+            <path d="M48 76 L48 52 C48 48, 54 48, 54 52 L54 34 C54 30, 60 30, 60 34 L60 50 L60 28 C60 24, 66 24, 66 28 L66 50 L66 32 C66 28, 72 28, 72 32 L72 54 L76 47 C78 44, 83 46, 81 50 L74 68 C72 74, 66 78, 59 78 C52 78, 48 76, 48 76Z" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+            <line x1="36" y1="24" x2="44" y2="30" stroke="#C48A95" stroke-width="3" stroke-linecap="round"/>
+            <line x1="86" y1="22" x2="78" y2="29" stroke="#C48A95" stroke-width="3" stroke-linecap="round"/>
+            <line x1="63" y1="12" x2="63" y2="19" stroke="#C48A95" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="90" cy="40" r="3" fill="#E2C785"/>
+            <circle cx="32" cy="42" r="2.8" fill="#E2C785"/>
+          </svg>
+        `,
+        // Pilea L3: 已讀不回
+        readSilent: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="已讀不回">
+            <rect x="26" y="24" width="66" height="44" rx="14" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <polygon points="40,68 48,68 38,79" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="40" y1="68" x2="48" y2="68" stroke="#E6ECE7" stroke-width="3"/>
+            <line x1="40" y1="40" x2="76" y2="40" stroke="#7A7670" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="40" y1="50" x2="64" y2="50" stroke="#7A7670" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="90" cy="26" r="11" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2.2"/>
+            <path d="M85 26 L88.5 29.5 L95 22.5" fill="none" stroke="#6B8271" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="64" y="61" font-size="9" font-weight="700" fill="#6B8271">已讀</text>
+          </svg>
+        `,
+        // Bougainvillea L1: 華麗濾鏡
+        glamFilter: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="華麗濾鏡">
+            <rect x="24" y="18" width="72" height="60" rx="12" fill="#F4E8EA" stroke="#3F3D39" stroke-width="2.6"/>
+            <circle cx="60" cy="48" r="16" fill="#FFFFFF" stroke="#C48A95" stroke-width="2.6"/>
+            <circle cx="60" cy="48" r="8" fill="#E8DCF0" stroke="#3F3D39" stroke-width="2"/>
+            <path d="M38 30 L40 35 L45 37 L40 39 L38 44 L36 39 L31 37 L36 35 Z" fill="#E2C785"/>
+            <path d="M82 54 L84 58 L88 60 L84 62 L82 66 L80 62 L76 60 L80 58 Z" fill="#E2C785"/>
+            <circle cx="80" cy="30" r="3" fill="#C48A95"/>
+          </svg>
+        `,
+        // Bougainvillea L1: 自然美
+        rawCamera: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="自然美">
+            <path d="M46 26 L51 18 L69 18 L74 26 Z" fill="#E3E0DB" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="26" y="26" width="68" height="48" rx="10" fill="#E3E0DB" stroke="#3F3D39" stroke-width="2.6"/>
+            <circle cx="60" cy="50" r="15" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2.6"/>
+            <circle cx="60" cy="50" r="8" fill="#B5B1AA" stroke="#3F3D39" stroke-width="2"/>
+            <circle cx="80" cy="36" r="3" fill="#7A7670"/>
+          </svg>
+        `,
+        // Bougainvillea L2: 滷肉飯套餐
+        braisedPorkRice: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="滷肉飯套餐">
+            <line x1="78" y1="16" x2="96" y2="54" stroke="#8C6B56" stroke-width="3.2" stroke-linecap="round"/>
+            <line x1="86" y1="16" x2="102" y2="52" stroke="#8C6B56" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M26 48 C28 24, 92 24, 94 48 Z" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2.4"/>
+            <path d="M36 42 C44 31, 76 31, 84 42 C74 48, 46 48, 36 42Z" fill="#9E6E52" stroke="#3F3D39" stroke-width="2"/>
+            <circle cx="52" cy="39" r="3" fill="#704B36"/>
+            <circle cx="66" cy="40" r="3.2" fill="#704B36"/>
+            <circle cx="58" cy="35" r="2.6" fill="#C49A6C"/>
+            <path d="M24 48 L96 48 C94 72, 78 78, 60 78 C42 78, 26 72, 24 48 Z" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <rect x="44" y="76" width="32" height="6" rx="2" fill="#D5D2CD" stroke="#3F3D39" stroke-width="2.2"/>
+          </svg>
+        `,
+        // Bougainvillea L2: 三層架馬卡龍
+        macaronStand: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="三層架馬卡龍">
+            <line x1="60" y1="14" x2="60" y2="80" stroke="#7A7670" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="60" cy="14" r="4" fill="#E2C785" stroke="#3F3D39" stroke-width="2"/>
+            <!-- Tier 1 -->
+            <rect x="42" y="34" width="36" height="5" rx="2.5" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2"/>
+            <ellipse cx="60" cy="29" rx="9" ry="5" fill="#E6BCC4" stroke="#3F3D39" stroke-width="1.8"/>
+            <!-- Tier 2 -->
+            <rect x="33" y="54" width="54" height="5" rx="2.5" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2"/>
+            <ellipse cx="48" cy="49" rx="8" ry="4.5" fill="#C9D8CC" stroke="#3F3D39" stroke-width="1.8"/>
+            <ellipse cx="72" cy="49" rx="8" ry="4.5" fill="#E8DCF0" stroke="#3F3D39" stroke-width="1.8"/>
+            <!-- Tier 3 -->
+            <rect x="24" y="74" width="72" height="5" rx="2.5" fill="#F7F5F0" stroke="#3F3D39" stroke-width="2"/>
+            <ellipse cx="40" cy="69" rx="8.5" ry="4.8" fill="#F5DFB0" stroke="#3F3D39" stroke-width="1.8"/>
+            <ellipse cx="60" cy="69" rx="8.5" ry="4.8" fill="#E6BCC4" stroke="#3F3D39" stroke-width="1.8"/>
+            <ellipse cx="80" cy="69" rx="8.5" ry="4.8" fill="#C9D8CC" stroke="#3F3D39" stroke-width="1.8"/>
+          </svg>
+        `,
+        // Bougainvillea L3: 重新整理好服裝儀容
+        tidyMask: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="重新整理服裝儀容">
+            <path d="M22 48 C28 32, 50 32, 60 44 C70 32, 92 32, 98 48 C94 64, 72 66, 60 54 C48 66, 26 64, 22 48 Z" fill="#8B6F94" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <ellipse cx="44" cy="49" rx="7.5" ry="4.2" fill="#3F3D39"/>
+            <ellipse cx="76" cy="49" rx="7.5" ry="4.2" fill="#3F3D39"/>
+            <path d="M94 42 C106 30, 110 20, 102 16 C94 12, 92 26, 94 42Z" fill="#E2C785" stroke="#3F3D39" stroke-width="2"/>
+            <path d="M24 22 L26 27 L31 29 L26 31 L24 36 L22 31 L17 29 L22 27 Z" fill="#E2C785"/>
+            <circle cx="48" cy="24" r="3" fill="#C48A95"/>
+            <circle cx="72" cy="72" r="2.8" fill="#C48A95"/>
+          </svg>
+        `,
+        // Bougainvillea L3: 換套衣服，穿上日常舒適的服裝
+        casualShirt: `
+          <svg viewBox="0 0 120 96" class="w-full h-24 rounded-xl bg-white/80 border border-charcoal/10" xmlns="http://www.w3.org/2000/svg" aria-label="日常舒適的服裝">
+            <path d="M60 14 C56 14, 54 18, 58 21 L60 22" fill="none" stroke="#7A7670" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M40 32 L60 22 L80 32" fill="none" stroke="#7A7670" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M42 32 L24 44 L33 56 L42 50 L42 78 L78 78 L78 50 L87 56 L96 44 L78 32 Q60 40 42 32 Z" fill="#E6ECE7" stroke="#3F3D39" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M48 34 Q60 44 72 34" fill="none" stroke="#8FA695" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        `,
+      };
+      return svgs[key] || '';
+    }
+
+    // =========================================================
+    // Navigation & Flow Functions (defined exactly once)
+    // =========================================================
+    function goHome() {
+      clearAllTimers();
+      state.screen = 'home';
+      state.charId = null;
+      state.level = 1;
+      state.levelLocked = false;
+      state.feedback = null;
+      render();
+    }
+
+    function goDex() {
+      clearAllTimers();
+      state.screen = 'dex';
+      state.levelLocked = false;
+      state.feedback = null;
+      render();
+    }
+
+    function startCharacter(charId) {
+      if (!CHARACTERS[charId]) return;
+      clearAllTimers();
+      state.charId = charId;
+      state.screen = 'game';
+      state.level = 1;
+      state.affection = 60;
+      state.levelLocked = false;
+      state.feedback = null;
+      state.filterApplied = false;
+      state.maskState = 'tilted';
+      render();
+    }
+
+    function applyChoice(isRight, delta, message, options = {}) {
+      if (state.levelLocked || state.screen !== 'game') return;
+      state.levelLocked = true;
+
+      state.affection = Math.max(0, Math.min(100, state.affection + delta));
+      spawnFloatingDelta(delta);
+
+      if (!isRight) {
+        triggerScreenShake();
+      }
+
+      if (options.filterApplied) state.filterApplied = true;
+      if (options.maskState) state.maskState = options.maskState;
+
+      state.feedback = {
+        type: isRight ? 'right' : 'wrong',
+        text: message,
+        delta,
+      };
+      render();
+    }
+
+    function nextLevel() {
+      clearAllTimers();
+      if (!state.charId || !CHARACTERS[state.charId]) {
+        goHome();
+        return;
+      }
+
+      state.feedback = null;
+      state.levelLocked = false;
+
+      if (state.level < 3) {
+        state.level += 1;
+        state.filterApplied = false;
+        state.maskState = 'tilted';
+        render();
+      } else {
+        if (state.affection < 60) {
+          state.screen = 'blocked';
+        } else {
+          const rank = getRankByScore(state.affection);
+          saveCollected(state.charId, rank, state.affection);
+          state.screen = 'result';
+        }
+        render();
+      }
+    }
+
+    // =========================================================
+    // Screen Renderers (each defined exactly once)
+    // =========================================================
+    function render() {
+      updateDexCountUI();
+      const container = document.getElementById('screen-container');
+      if (!container) return;
+
+      if (state.screen === 'home') {
+        container.innerHTML = renderHome();
+      } else if (state.screen === 'dex') {
+        container.innerHTML = renderDex();
+      } else if (state.screen === 'game') {
+        container.innerHTML = renderGame();
+      } else if (state.screen === 'result') {
+        container.innerHTML = renderResult();
+      } else if (state.screen === 'blocked') {
+        container.innerHTML = renderBlocked();
+      } else {
+        container.innerHTML = renderHome();
+      }
+    }
+
+    function renderHome() {
+      const unlockedCount = Object.keys(collected).filter((id) => Boolean(CHARACTERS[id])).length;
+      const pileaInfo = getCollectedInfo('pilea');
+      const bougInfo = getCollectedInfo('bougainvillea');
+
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          <div class="bg-white rounded-3xl p-5 border border-sage/25 shadow-sm text-center">
+            <span class="inline-block text-xs font-bold px-3.5 py-1 rounded-full bg-sage-light text-sage-dark mb-2.5">
+              三個關卡，就能收服
+            </span>
+            <h2 class="text-2xl font-black text-charcoal tracking-tight">今天想收服誰呢?</h2>
+
+            <div class="mt-3.5 rounded-2xl bg-cream border border-charcoal/10 p-3.5 text-sm text-charcoal leading-relaxed">
+              <p>初始好感度為 <span class="font-bold">60</span> 分，滿分100</p>
+              <p>答對增加分數，答錯則倒扣，低於60分則收服失敗</p>
+              <p class="font-bold text-sage-dark mt-0.5">📌 小提醒: 正常邏輯不一定行得通喔，快來收服他們吧~</p>
+            </div>
+          </div>
+
+          <!-- Character Card: Pilea -->
+          <button onclick="startCharacter('pilea')" class="w-full text-left bg-white hover:bg-sage-light/40 rounded-3xl p-4 border-2 border-sage/35 shadow-sm btn-cozy flex items-center gap-4 relative overflow-hidden">
+            ${
+              pileaInfo
+                ? `<span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-1 rounded-full bg-sage text-white shadow-sm">
+                    已收服 ${pileaInfo.rank}級
+                   </span>`
+                : `<span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-sage-light text-sage-dark">
+                    未收服
+                   </span>`
+            }
+            <div class="shrink-0 w-24 h-24 rounded-2xl bg-sage-light flex items-center justify-center animate-bob">
+              ${getPileaSVG('chill', 'w-22 h-22')}
+            </div>
+            <div class="flex-1 pr-2">
+              <div class="text-xs font-bold text-sage-dark mb-0.5">職場的一天</div>
+              <h4 class="text-lg font-black text-charcoal">小葉冷水麻</h4>
+              <p class="text-xs text-muted mt-1 leading-relaxed">不爭不搶的小透明，過好自己就好</p>
+              <div class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-sage-dark">
+                開始收服 <span>→</span>
+              </div>
+            </div>
+          </button>
+
+          <!-- Character Card: Bougainvillea -->
+          <button onclick="startCharacter('bougainvillea')" class="w-full text-left bg-white hover:bg-rose-light/40 rounded-3xl p-4 border-2 border-rose/35 shadow-sm btn-cozy flex items-center gap-4 relative overflow-hidden">
+            ${
+              bougInfo
+                ? `<span class="absolute top-3 right-3 text-[11px] font-black px-2.5 py-1 rounded-full bg-rose text-white shadow-sm">
+                    已收服 ${bougInfo.rank}級
+                   </span>`
+                : `<span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-light text-rose-dark">
+                    未收服
+                   </span>`
+            }
+            <div class="shrink-0 w-24 h-24 rounded-2xl bg-rose-light flex items-center justify-center animate-bob" style="animation-delay: 0.4s;">
+              ${getBougainvilleaSVG('glam', 'straight', 'w-22 h-22')}
+            </div>
+            <div class="flex-1 pr-2">
+              <div class="text-xs font-bold text-rose-dark mb-0.5">貴婦的一天</div>
+              <h4 class="text-lg font-black text-charcoal">九重葛</h4>
+              <p class="text-xs text-muted mt-1 leading-relaxed">靠華麗的裝扮來填補內心的空虛</p>
+              <div class="mt-2 inline-flex items-center gap-1 text-xs font-bold text-rose-dark">
+                開始收服 <span>→</span>
+              </div>
+            </div>
+          </button>
+        </section>
+      `;
+    }
+
+    function renderDex() {
+      const unlockedCount = Object.keys(collected).filter((id) => Boolean(CHARACTERS[id])).length;
+      const list = [CHARACTERS.pilea, CHARACTERS.bougainvillea];
+
+      const cards = list
+        .map((char) => {
+          const info = getCollectedInfo(char.id);
+          const isUnlocked = Boolean(info);
+          const svg =
+            char.id === 'pilea'
+              ? getPileaSVG(isUnlocked ? 'happy' : 'chill', 'w-24 h-24')
+              : getBougainvilleaSVG(isUnlocked ? 'happy' : 'glam', 'straight', 'w-24 h-24');
+
+          if (isUnlocked) {
+            return `
+              <article class="bg-white rounded-3xl p-4 border-2 ${char.themeBorder} shadow-sm flex flex-col gap-3">
+                <div class="flex items-center gap-3.5">
+                  <div class="shrink-0 w-24 h-24 rounded-2xl ${char.themeBg} flex items-center justify-center animate-bob">
+                    ${svg}
+                  </div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                      <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${
+                        info.rank === 'S'
+                          ? 'bg-amber-100 text-amber-800 border border-amber-300'
+                          : `${char.themeBg} ${char.themeText}`
+                      }">
+                        ${info.rank} 級
+                      </span>
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cream border border-charcoal/10 text-charcoal">
+                        最高 ${info.score} 分
+                      </span>
+                    </div>
+                    <h3 class="text-lg font-black text-charcoal">${char.name}</h3>
+                  </div>
+                </div>
+
+                <div class="rounded-2xl bg-cream border border-charcoal/10 p-3">
+                  <div class="text-[11px] font-black text-muted mb-1">💡 人類相處小秘笈</div>
+                  <p class="text-xs font-bold text-charcoal leading-relaxed">${char.tip}</p>
+                </div>
+
+                <button onclick="startCharacter('${char.id}')" class="w-full py-2.5 rounded-xl bg-white border ${char.themeBorder} ${char.themeText} text-xs font-bold hover:${char.themeBg} transition btn-cozy">
+                  再次挑戰
+                </button>
+              </article>
+            `;
+          }
+
+          return `
+            <article class="bg-white/80 rounded-3xl p-4 border-2 border-dashed border-charcoal/20 shadow-sm flex items-center gap-3.5">
+              <div class="shrink-0 w-24 h-24 rounded-2xl bg-charcoal/10 flex items-center justify-center relative overflow-hidden">
+                <div class="grayscale brightness-50 opacity-30 scale-95 pointer-events-none">
+                  ${svg}
+                </div>
+                <span class="absolute text-2xl">🔒</span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-charcoal/10 text-muted mb-1">
+                  尚未收服
+                </span>
+                <h3 class="text-lg font-black text-charcoal/60">${char.name}</h3>
+                <button onclick="startCharacter('${char.id}')" class="mt-2 inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-charcoal text-white text-xs font-black shadow-sm btn-cozy">
+                  去收服 <span>→</span>
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      return `
+        <section class="view-enter flex flex-col gap-4">
+          <div class="flex items-center justify-between px-1">
+            <button onclick="goHome()" class="inline-flex items-center gap-1 text-xs font-bold px-3 py-1.5 rounded-full bg-white border border-charcoal/15 text-charcoal shadow-sm hover:bg-cream transition">
+              ← 回首頁
+            </button>
+            <span class="text-xs font-black text-sage-dark">收服進度 ${unlockedCount} / 2</span>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-sage/25 shadow-sm text-center">
+            <h2 class="text-xl font-black text-charcoal">我的圖鑑</h2>
+            <p class="text-xs text-muted mt-1">記錄你成功收服的植物角色、最高分數與相處小秘笈</p>
+          </div>
+
+          <div class="flex flex-col gap-3.5">
+            ${cards}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGame() {
+      const char = CHARACTERS[state.charId];
+      if (!char) return renderHome();
+
+      const lvl = char.levels[state.level - 1];
+      const barColor =
+        state.affection >= 80 ? '#6B8271' : state.affection >= 60 ? '#8FA695' : '#C25360';
+
+      const mood = state.feedback
+        ? state.feedback.type === 'wrong'
+          ? 'annoyed'
+          : 'happy'
+        : state.charId === 'pilea'
+        ? 'chill'
+        : 'glam';
+
+      const feedbackHTML = state.feedback
+        ? `
+          <div class="mt-4 rounded-2xl p-3.5 border-2 text-sm font-bold leading-relaxed view-enter ${
+            state.feedback.type === 'right'
+              ? 'bg-[#EEF4EE] border-sage text-sage-dark'
+              : 'bg-[#F9EBED] border-rose text-[#7A3540]'
+          }">
+            <div class="flex items-start gap-2.5">
+              <span class="text-lg leading-none mt-0.5">${state.feedback.type === 'right' ? '🟢' : '❌'}</span>
+              <div class="flex-1">
+                <p>${state.feedback.text}</p>
+                <button onclick="nextLevel()" class="mt-3 w-full py-2.5 rounded-xl bg-charcoal text-white font-black text-sm shadow btn-cozy">
+                  ${state.level < 3 ? '下一關 →' : '查看結果'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `
+        : '';
+
+      return `
+        <section class="view-enter flex flex-col gap-3">
+          <!-- Status Bar -->
+          <div class="bg-white rounded-2xl px-4 py-3 border border-charcoal/10 shadow-sm">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span class="text-charcoal">${char.name}｜${lvl.timeLabel}</span>
+              <span class="tabular-nums" style="color: ${barColor}">好感度 ${state.affection} / 100</span>
+            </div>
+            <div class="w-full h-3 bg-cream rounded-full overflow-hidden border border-charcoal/10">
+              <div class="h-full rounded-full transition-all duration-500 ease-out" style="width: ${state.affection}%; background-color: ${barColor};"></div>
+            </div>
+          </div>
+
+          <!-- Level Stage Card -->
+          <div class="rounded-3xl p-4 sm:p-5 border-2 shadow-sm transition-colors duration-500 bg-white ${char.themeBorder}">
+            <div class="text-center mb-4">
+              <h2 class="text-lg font-black leading-snug text-charcoal">${lvl.title}</h2>
+              <p class="text-xs mt-1 text-muted">${lvl.hint}</p>
+            </div>
+
+            <div id="stage-body" class="relative">
+              ${renderLevelScene(mood)}
+            </div>
+
+            ${feedbackHTML}
+          </div>
+
+          <div class="text-center">
+            <button onclick="goHome()" class="text-xs font-medium text-muted hover:text-charcoal underline underline-offset-4">
+              返回首頁
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLevelScene(mood) {
+      const cardClass =
+        'w-full rounded-2xl p-2.5 border-2 border-charcoal/15 bg-cream hover:bg-charcoal/5 text-charcoal text-center transition flex flex-col items-center gap-2 hover:shadow-md btn-cozy';
+
+      // ----- 小葉冷水麻 -----
+      if (state.charId === 'pilea') {
+        if (state.level === 1) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handlePileaL1('center')" class="${cardClass}">
+                ${getGroupPhotoCenterSVG()}
+                <span class="text-sm font-black pb-0.5">C 位</span>
+              </button>
+              <button onclick="handlePileaL1('corner')" class="${cardClass}">
+                ${getGroupPhotoCornerSVG()}
+                <span class="text-sm font-black pb-0.5">旁邊</span>
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.level === 2) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handlePileaL2('chicken')" class="${cardClass}">
+                ${getOptionSVG('chickenBook')}
+                <span class="text-xs font-black leading-snug pb-0.5">職場溝通技巧書</span>
+              </button>
+              <button onclick="handlePileaL2('coffee')" class="${cardClass}">
+                ${getOptionSVG('icedCoffee')}
+                <span class="text-xs font-black leading-snug pb-0.5">咖啡</span>
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.level === 3) {
+          return `
+            <div class="flex flex-col items-center gap-4">
+              <div class="w-full rounded-2xl bg-cream border-2 border-charcoal/15 shadow-sm p-3.5 flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-white border border-charcoal/10 flex items-center justify-center text-xl shrink-0">💼</div>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-black text-charcoal">專案群組 (18)</span>
+                    <span class="text-[10px] text-muted">剛剛</span>
+                  </div>
+                  <p class="text-sm font-bold text-charcoal mt-0.5 leading-snug">@All 誰有意願當新專案的組長?</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 w-full">
+                <button onclick="handlePileaL3('recommend')" class="${cardClass}">
+                  ${getOptionSVG('raiseHand')}
+                  <span class="text-sm font-black pb-0.5">推薦自己</span>
+                </button>
+                <button onclick="handlePileaL3('ignore')" class="${cardClass}">
+                  ${getOptionSVG('readSilent')}
+                  <span class="text-sm font-black pb-0.5">已讀不回</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // ----- 九重葛 -----
+      if (state.charId === 'bougainvillea') {
+        if (state.level === 1) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handleBougL1('filter')" class="${cardClass}">
+                ${getOptionSVG('glamFilter')}
+                <span class="text-sm font-black pb-0.5">濾鏡</span>
+              </button>
+              <button onclick="handleBougL1('raw')" class="${cardClass}">
+                ${getOptionSVG('rawCamera')}
+                <span class="text-sm font-black pb-0.5">自然美</span>
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.level === 2) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handleBougL2('rice')" class="${cardClass}">
+                ${getOptionSVG('braisedPorkRice')}
+                <span class="text-sm font-black pb-0.5">滷肉飯套餐</span>
+              </button>
+              <button onclick="handleBougL2('macaron')" class="${cardClass}">
+                ${getOptionSVG('macaronStand')}
+                <span class="text-sm font-black pb-0.5">三層架馬卡龍</span>
+              </button>
+            </div>
+          `;
+        }
+
+        if (state.level === 3) {
+          return `
+            <div class="grid grid-cols-2 gap-3 w-full">
+              <button onclick="handleBougL3('tidy')" class="${cardClass}">
+                ${getOptionSVG('tidyMask')}
+                <span class="text-xs font-black leading-snug pb-0.5">重新整理好服裝儀容</span>
+              </button>
+              <button onclick="handleBougL3('casual')" class="${cardClass}">
+                ${getOptionSVG('casualShirt')}
+                <span class="text-xs font-black leading-snug pb-0.5">換套衣服，穿上日常舒適的服裝</span>
+              </button>
+            </div>
+          `;
+        }
+      }
+
+      return '';
+    }
+
+    function renderResult() {
+      const char = CHARACTERS[state.charId];
+      if (!char) return renderHome();
+
+      const rank = getRankByScore(state.affection);
+      const badgeText = getRankBadgeText(rank);
+      const svg =
+        state.charId === 'pilea'
+          ? getPileaSVG('happy', 'w-36 h-36')
+          : getBougainvilleaSVG('happy', 'straight', 'w-36 h-36');
+
+      return `
+        <section class="view-enter bg-white rounded-3xl p-6 border-2 ${char.themeBorder} shadow-md text-center flex flex-col items-center gap-4">
+          <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-black ${
+            rank === 'S'
+              ? 'bg-amber-100 text-amber-800 border border-amber-300'
+              : rank === 'A'
+              ? 'bg-sage-light text-sage-dark border border-sage/40'
+              : 'bg-cream text-charcoal border border-charcoal/15'
+          }">
+            🏆 ${badgeText}
+          </div>
+
+          <div class="w-40 h-40 rounded-3xl ${char.themeBg} flex items-center justify-center animate-bob">
+            ${svg}
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-black text-charcoal">${char.name}</h2>
+            <p class="text-sm font-bold ${char.themeText} mt-1">最終好感度 ${state.affection} / 100</p>
+          </div>
+
+          <div class="w-full rounded-2xl bg-cream border border-charcoal/10 p-4 text-left">
+            <div class="text-xs font-black text-muted mb-1">💡 人類相處小秘笈</div>
+            <p class="text-sm font-bold text-charcoal leading-relaxed">${char.tip}</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 w-full pt-1">
+            <button onclick="startCharacter('${state.charId}')" class="py-3 rounded-2xl bg-cream border border-charcoal/15 text-charcoal font-bold text-sm btn-cozy">
+              再玩一次
+            </button>
+            <button onclick="goDex()" class="py-3 rounded-2xl bg-charcoal text-white font-black text-sm shadow btn-cozy">
+              我的圖鑑 
+            </button>
+          </div>
+
+          <button onclick="goHome()" class="text-xs font-bold text-muted hover:text-charcoal underline underline-offset-4">
+            回首頁
+          </button>
+        </section>
+      `;
+    }
+
+    function renderBlocked() {
+      const char = CHARACTERS[state.charId];
+      if (!char) return renderHome();
+
+      const svg =
+        state.charId === 'pilea'
+          ? getPileaSVG('annoyed', 'w-32 h-32')
+          : getBougainvilleaSVG('annoyed', 'removed', 'w-32 h-32');
+
+      const failQuote =
+        state.charId === 'pilea'
+          ? '跟你相處太耗電了，我要去角落充電一下'
+          : '看來你還是不夠懂我呢';
+
+      return `
+        <section class="view-enter bg-white rounded-3xl p-6 border-2 border-rose/50 shadow-md text-center flex flex-col items-center gap-4">
+          <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#F9EBED] text-[#7A3540] text-xs font-black">
+            F 級收服失敗🚫
+          </div>
+
+          <div class="w-36 h-36 rounded-3xl bg-[#F9EBED] flex items-center justify-center">
+            ${svg}
+          </div>
+
+          <div>
+            <h2 class="text-2xl font-black text-[#7A3540]">${char.name}</h2>
+            <p class="text-sm font-bold text-charcoal mt-1">最終好感度 ${state.affection} / 100</p>
+            <p class="text-xs text-muted mt-2 leading-relaxed">「${failQuote}」</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 w-full pt-2">
+            <button onclick="startCharacter('${state.charId}')" class="py-3 rounded-2xl bg-cream border border-charcoal/15 text-charcoal font-bold text-sm btn-cozy">
+              重新挑戰
+            </button>
+            <button onclick="goHome()" class="py-3 rounded-2xl bg-charcoal text-white font-black text-sm shadow btn-cozy">
+              回首頁
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    // =========================================================
+    // Level Interaction Handlers & Drag Bindings
+    // =========================================================
+    function handlePileaL1(choice) {
+      if (choice === 'center') {
+        applyChoice(false, -30, '謝囉~但不用，站中間還要假笑，太耗電了');
+      } else {
+        applyChoice(true, 20, '這個位置剛好，拍完我可以直接溜去倒水');
+      }
+    }
+
+    function handlePileaL2(choice) {
+      if (choice === 'coffee') {
+        applyChoice(true, 20, '太好了！喝完這杯剛好撐到下班');
+      } else {
+        applyChoice(false, -20, '我只想靜靜的做自己');
+      }
+    }
+
+    function handlePileaL3(choice) {
+      if (choice === 'recommend') {
+        applyChoice(false, -25, '你這是在害我嗎？');
+      } else {
+        applyChoice(true, 20, '只要我不出聲，就沒我的事');
+      }
+    }
+
+    function handleBougL1(choice) {
+      if (choice === 'raw') {
+        applyChoice(false, -30, '喂！誰准你關濾鏡的？這樣大家會發現我的真面目啦！');
+      } else {
+        applyChoice(true, 20, '哼，這才配得上我的身價', { filterApplied: true });
+      }
+    }
+
+    function handleBougL2(choice) {
+      if (choice === 'rice') {
+        applyChoice(false, -35, '這種粗俗的東西⋯⋯才不符合我的精緻人設呢（吞口水）');
+      } else {
+        applyChoice(true, 20, '吃幾顆馬卡龍就飽了，人家胃口很小呢～');
+      }
+    }
+
+    function handleBougL3(choice) {
+      if (choice === 'casual') {
+        applyChoice(false, -40, '這樣一點都不華麗，我才不要穿這個', { maskState: 'removed' });
+      } else {
+        applyChoice(true, 20, '精緻華麗的衣服最好穿了~', {
+          maskState: 'straight',
+        });
+      }
+    }
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
